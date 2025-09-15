@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Screen</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-image: url("assets/bg2.png");
+        background-size: cover;
+        font-family: Arial, sans-serif;
+      }
+
+      .game-container {
+        position: relative;
+        text-align: center;
+      }
+
+      .level-box-background {
+        width: 500px;
+        height: 500px;
+        background-image: url('assets/box.png');
+        background-size: contain;
+        background-position: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: -1;
+      }
+
+      .level-box {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+        padding: 30px;
+        margin-bottom: -20px;
+      }
+
+      .level-button {
+        width: 100%;
+        height: 130px;
+        cursor: pointer;
+        background-size: cover;
+        background-position: center;
+        margin-bottom: -30px;
+      }
+
+      .locked {
+        filter: grayscale(100%);
+        cursor: not-allowed;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal-content {
+        position: relative;
+        width: 500px;
+        height: 500px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
+        font-size: 20px;
+        font-weight: bold;
+        background: transparent;
+        border: none;
+        color: #fff;
+      }
+
+      /* เพิ่มส่วนแสดงข้อความปลดล็อก */
+      #unlockMessage {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 18px;
+        color: #fff;
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="unlockMessage"></div>
+    <div class="game-container">
+      <div class="level-box-background"></div>
+      <div class="level-box" id="levelBox"></div>
+    </div>
+
+    <div class="modal" id="levelModal">
+      <div class="modal-content" id="modalImage">
+        <button class="close-btn" onclick="closeModal()">X</button>
+        <img
+          src="assets/button2.png"
+          width="180"
+          height="180"
+          style="cursor: pointer; position: absolute; bottom: 20px"
+          onclick="startLevel()"
+        />
+      </div>
+    </div>
+
+    <script>
+      let level = 1;
+      let completedLevels = [1];
+      let selectedLevel = null;
+
+      function loadLevels() {
+        const levelBox = document.getElementById("levelBox");
+        levelBox.innerHTML = ""; // ล้างข้อมูลเดิม
+        for (let i = 1; i <= 6; i++) {
+          const levelButton = document.createElement("div");
+          levelButton.className =
+            "level-button" + (completedLevels.includes(i) ? "" : " locked");
+          const img = document.createElement("img");
+          img.src = completedLevels.includes(i)
+            ? `assets/level${i}.png`
+            : "assets/locked.png";
+          img.style.width = "80%";
+          img.style.height = "80%";
+          img.style.objectFit = "contain";
+          img.onclick = () => selectLevel(i);
+          levelButton.appendChild(img);
+          levelBox.appendChild(levelButton);
+        }
+      }
+
+      function nextLevel() {
+        if (level < 6 && completedLevels.includes(level)) {
+          level++;
+          completedLevels.push(level);
+          localStorage.setItem('levelUnlocked', level); // ตั้งค่าระดับที่ปลดล็อกใน localStorage
+          loadLevels();
+        }
+      }
+
+      function selectLevel(lvl) {
+        if (completedLevels.includes(lvl)) {
+          selectedLevel = lvl;
+          document.getElementById(
+            "modalImage"
+          ).style.backgroundImage = `url('assets/box${lvl}.png')`;
+          document.getElementById("levelModal").style.display = "flex";
+        } else {
+          alert("คุณต้องผ่านด่านก่อนหน้านี้ก่อน");
+        }
+      }
+
+      function closeModal() {
+        document.getElementById("levelModal").style.display = "none";
+      }
+
+      function startLevel() {
+        // เปลี่ยนหน้าไปยังหน้าของเกมตามระดับ
+        window.location.href = `gameLevel${selectedLevel}.html`;
+        closeModal();
+      }
+
+      window.onload = function() {
+        const levelUnlocked = localStorage.getItem('levelUnlocked');
+        if (levelUnlocked) {
+          const unlockMessage = document.getElementById('unlockMessage');
+          unlockMessage.textContent = `Level ${levelUnlocked} is unlocked!`;
+        }
+        loadLevels();
+      };
+    </script>
+  </body>
+</html>

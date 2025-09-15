@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Puzzle Match 3 - Level 1</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #f0f0f0;
+      margin: 0;
+      overflow: hidden;
+      background: url('assets/bgstart.png') no-repeat center center/cover;
+    }
+    .game-container {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      grid-template-rows: repeat(4, 100px);
+      background-color: #fff;
+      gap: 5px;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.5s ease-in-out;
+    }
+    .cell img {
+      width: 60%;
+      height: 60%;
+      object-fit: contain;
+    }
+    .status {
+      position: absolute;
+      top: 20px;
+      font-size: 30px;
+      font-weight: bold;
+    }
+    .move-count {
+      position: absolute;
+      top: 50px;
+      font-size: 25px;
+      font-weight: bold;
+      color: #ff0000;
+    }
+
+    /* Modal style */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .modal button {
+      padding: 10px 20px;
+      font-size: 18px;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="status">Bananas: <span id="bananaCount">0</span> / 20</div>
+  <div class="move-count">Moves Left: <span id="moveCount">17</span></div>
+  <div class="game-container" id="gameContainer"></div>
+
+  <!-- Modal for game completion -->
+  <div class="modal" id="gameModal">
+    <div class="modal-content">
+      <p id="modalMessage"></p>
+      <button id="modalButton"></button>
+    </div>
+  </div>
+
+  <script>
+    const fruits = ['strawberry', 'apple', 'banana', 'orange', 'grape'];
+    let board = [];
+    let bananaCount = 0;
+    const bananaGoal = 20;
+    let moveCount = 17;
+    let selectedCell = null;
+
+    function generateBoard() {
+      board = [];
+      for (let i = 0; i < 4; i++) {
+        board[i] = [];
+        for (let j = 0; j < 4; j++) {
+          const randomFruit = fruits[Math.floor(Math.random() * fruits.length)];
+          board[i][j] = randomFruit;
+        }
+      }
+      updateBoard();
+      checkMatches();
+    }
+
+    function updateBoard() {
+      const gameContainer = document.getElementById('gameContainer');
+      gameContainer.innerHTML = '';
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+          const cell = document.createElement('div');
+          cell.classList.add('cell');
+          cell.setAttribute('data-row', i);
+          cell.setAttribute('data-col', j);
+          const fruit = board[i][j];
+          cell.style.backgroundImage = `url('assets/${fruit}.png')`;
+
+          cell.addEventListener('click', () => handleCellClick(i, j));
+          gameContainer.appendChild(cell);
+        }
+      }
+    }
+
+    function handleCellClick(row, col) {
+      if (moveCount <= 0) {
+        alert("You have no moves left!");
+        return;
+      }
+
+      if (selectedCell) {
+        const prevRow = selectedCell.row;
+        const prevCol = selectedCell.col;
+
+        const temp = board[prevRow][prevCol];
+        board[prevRow][prevCol] = board[row][col];
+        board[row][col] = temp;
+
+        updateBoard();
+
+        if (checkMatches()) {
+          fillEmptySlots();
+          updateBananaCount();
+        } else {
+          setTimeout(() => {
+            board[prevRow][prevCol] = temp;
+            board[row][col] = board[prevRow][prevCol];
+            updateBoard();
+          }, 500);
+        }
+
+        selectedCell = null;
+        moveCount--;
+        updateMoveCount();
+      } else {
+        selectedCell = { row, col };
+      }
+
+      if (bananaCount >= bananaGoal) {
+        showModal("You win! You collected 20 bananas!", "Next Level", 3);
+      } else if (moveCount <= 0) {
+        showModal("You failed. Try again!", "Start New Game");
+      }
+    }
+
+    function checkMatches() {
+      let foundMatch = false;
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 2; col++) {
+          const fruit1 = board[row][col];
+          const fruit2 = board[row][col + 1];
+          const fruit3 = board[row][col + 2];
+
+          if (fruit1 === fruit2 && fruit2 === fruit3) {
+            foundMatch = true;
+            for (let i = 0; i < 3; i++) {
+              board[row][col + i] = null;
+              if(fruit1 === 'banana') bananaCount++;
+            }
+          }
+        }
+      }
+
+      for (let col = 0; col < 4; col++) {
+        for (let row = 0; row < 2; row++) {
+          const fruit1 = board[row][col];
+          const fruit2 = board[row + 1][col];
+          const fruit3 = board[row + 2][col];
+
+          if (fruit1 === fruit2 && fruit2 === fruit3) {
+            foundMatch = true;
+            for (let i = 0; i < 3; i++) {
+              board[row + i][col] = null;
+              if(fruit1 === 'banana') bananaCount++;
+            }
+          }
+        }
+      }
+
+      return foundMatch;
+    }
+
+    function fillEmptySlots() {
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          if (board[row][col] === null) {
+            const randomFruit = fruits[Math.floor(Math.random() * fruits.length)];
+            board[row][col] = randomFruit;
+          }
+        }
+      }
+      updateBoard();
+    }
+
+    function updateBananaCount() {
+      document.getElementById('bananaCount').textContent = bananaCount;
+    }
+
+    function updateMoveCount() {
+      document.getElementById('moveCount').textContent = moveCount;
+    }
+
+    function resetGame() {
+      bananaCount = 0;
+      moveCount = 17;
+      generateBoard();
+      updateBananaCount();
+      updateMoveCount();
+      hideModal();
+    }
+
+    function showModal(message, buttonText, nextLevel) {
+  const modal = document.getElementById('gameModal');
+  const modalMessage = document.getElementById('modalMessage');
+  const modalButton = document.getElementById('modalButton');
+  
+  modalMessage.textContent = message;
+  modalButton.textContent = buttonText;
+
+  if (buttonText === "Next Level") {
+    // บันทึกสถานะด่านที่ผ่านใน localStorage
+    localStorage.setItem('levelUnlocked', nextLevel);
+
+    modalButton.onclick = () => window.location.href = `gameLevel${nextLevel}.html`;
+  } else {
+    modalButton.onclick = () => location.reload();
+  }
+
+  modal.style.display = 'flex';
+}
+
+    function hideModal() {
+      const modal = document.getElementById('gameModal');
+      modal.style.display = 'none';
+    }
+function showModal(message, buttonText, nextLevel) {
+  const modal = document.getElementById('gameModal');
+  const modalMessage = document.getElementById('modalMessage');
+  const modalButton = document.getElementById('modalButton');
+  
+  modalMessage.textContent = message;
+  modalButton.textContent = buttonText;
+
+  if (buttonText === "Next Level") {
+    // บันทึกสถานะด่านที่ผ่านใน localStorage
+    localStorage.setItem('levelUnlocked', nextLevel);
+
+    modalButton.onclick = () => {
+      // เมื่อผู้เล่นคลิกปุ่ม Next Level จะไปที่ด่านถัดไป
+      window.location.href = `gameLevel${nextLevel}.html`;
+    };
+  } else {
+    modalButton.onclick = () => location.reload();
+  }
+
+  modal.style.display = 'flex';
+}
+
+    generateBoard();
+  </script>
+
+</body>
+</html>

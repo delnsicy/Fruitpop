@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Screen</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: url('assets/bgstart.png') no-repeat center center/cover;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .logo {
+            width: 420px;
+            height: 420px;
+            margin-bottom: 30px;
+        }
+        .button-container {
+            margin-top: -80px;
+        }
+        button {
+            background: none;
+            border: none;
+            padding: 0;
+            outline: none;
+            cursor: pointer;
+        }
+        .button-image {
+            width: 180px;
+            height: 180px;
+            transition: transform 0.3s ease-in-out;
+        }
+        .button-image:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="assets/name.png" class="logo" alt="Game Logo">
+        <div class="button-container">
+            <button id="startButton">
+                <img src="assets/button1.png" class="button-image" alt="Start Button">
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById("startButton").addEventListener("click", function() {
+            window.location.href = "game.html"; // เปลี่ยนไปหน้าหลักของเกม
+        });
+    </script>
+</body>
+</html>
